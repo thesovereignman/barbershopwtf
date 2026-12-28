@@ -32,13 +32,17 @@ const PATH_HEADERS = {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.hostname === "www.barbershop.wtf") {
+      return Response.redirect("https://barbershop.wtf" + url.pathname + url.search, 308);
+    }
+
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 
-    const url = new URL(request.url);
     const extra = PATH_HEADERS[url.pathname];
     if (extra) {
       for (const [k, v] of Object.entries(extra)) {
